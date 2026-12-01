@@ -112,6 +112,15 @@ _PROVIDER_DEFINITIONS: Sequence[_ProviderDefinition] = (
         },
     ),
     _ProviderDefinition(
+        name="zzshare",
+        label="Zzshare",
+        fetcher_name="ZzshareFetcher",
+        dataset_markets={
+            "kline.daily": ("cn",),
+        },
+        builtin=True,
+    ),
+    _ProviderDefinition(
         name="tickflow",
         label="TickFlow",
         fetcher_name="TickFlowFetcher",

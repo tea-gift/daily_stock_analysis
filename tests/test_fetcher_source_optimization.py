@@ -123,6 +123,9 @@ class TestFetcherSourceOptimization(unittest.TestCase):
             "data_provider.akshare_fetcher.AkshareFetcher",
             return_value=_StubFetcher("AkshareFetcher", 1),
         ), patch(
+            "data_provider.zzshare_fetcher.ZzshareFetcher",
+            return_value=_StubFetcher("ZzshareFetcher", 2),
+        ), patch(
             "data_provider.pytdx_fetcher.PytdxFetcher",
             return_value=_StubFetcher("PytdxFetcher", 2),
         ), patch(
@@ -147,6 +150,7 @@ class TestFetcherSourceOptimization(unittest.TestCase):
                 "EfinanceFetcher",
                 "AkshareFetcher",
                 "PytdxFetcher",
+                "ZzshareFetcher",
                 "BaostockFetcher",
                 "YfinanceFetcher",
                 "TencentFetcher",
@@ -210,6 +214,9 @@ class TestFetcherSourceOptimization(unittest.TestCase):
         ), patch(
             "data_provider.akshare_fetcher.AkshareFetcher",
             return_value=_StubFetcher("AkshareFetcher", 1),
+        ), patch(
+            "data_provider.zzshare_fetcher.ZzshareFetcher",
+            return_value=_StubFetcher("ZzshareFetcher", 2),
         ), patch(
             "data_provider.pytdx_fetcher.PytdxFetcher",
             return_value=_StubFetcher("PytdxFetcher", 2),

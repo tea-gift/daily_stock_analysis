@@ -621,6 +621,7 @@ class DataFetcherManager:
         "TencentFetcher": {"cn"},
         "AkshareFetcher": {"cn", "hk"},
         "TushareFetcher": {"cn", "hk"},
+        "ZzshareFetcher": {"cn"},
         "TickFlowFetcher": {"cn"},
         "PytdxFetcher": {"cn"},
         "BaostockFetcher": {"cn"},
@@ -1778,6 +1779,7 @@ class DataFetcherManager:
           0. EfinanceFetcher (Priority 0) - 最高优先级
           1. AkshareFetcher (Priority 1)
           2. PytdxFetcher (Priority 2) - 通达信
+          2. ZzshareFetcher (Priority 2) - zzshare 匿名日 K（备用）
           3. BaostockFetcher (Priority 3)
           4. YfinanceFetcher (Priority 4)
           5. TencentFetcher (Priority 5) - A 股最终兜底
@@ -1787,6 +1789,7 @@ class DataFetcherManager:
         from .tencent_fetcher import TencentFetcher
         from .akshare_fetcher import AkshareFetcher
         from .tushare_fetcher import TushareFetcher
+        from .zzshare_fetcher import ZzshareFetcher
         from .tickflow_fetcher import TickFlowFetcher
         from .pytdx_fetcher import PytdxFetcher
         from .baostock_fetcher import BaostockFetcher
@@ -1798,6 +1801,7 @@ class DataFetcherManager:
         efinance = EfinanceFetcher()
         tencent = TencentFetcher()
         akshare = AkshareFetcher()
+        zzshare = ZzshareFetcher()  # zzshare 匿名日 K（备用，Priority 2）
         pytdx = PytdxFetcher()      # 通达信数据源（可配 PYTDX_HOST/PYTDX_PORT）
         baostock = BaostockFetcher()
         yfinance = YfinanceFetcher()
@@ -1854,6 +1858,7 @@ class DataFetcherManager:
                 efinance,
                 akshare,
                 pytdx,
+                zzshare,
                 baostock,
                 yfinance,
                 tencent,
