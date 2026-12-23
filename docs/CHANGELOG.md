@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.34.0] - 2026-12-23
+
 - [新功能] 内嵌 MCP 服务：设置 `MCP_BEARER_TOKEN` 后在 `POST /mcp` 以 Streamable HTTP（无状态 JSON-RPC）暴露只读数据/分析工具白名单（持仓、触发分析、配置与写操作不暴露），Bearer 鉴权、未设置默认关闭，详见 `docs/mcp-server.md`。
 
 ## [3.33.0] - 2026-12-01
