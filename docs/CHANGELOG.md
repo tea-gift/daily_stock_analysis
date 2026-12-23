@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- [新功能] 内嵌 MCP 服务：设置 `MCP_BEARER_TOKEN` 后在 `POST /mcp` 以 Streamable HTTP（无状态 JSON-RPC）暴露只读数据/分析工具白名单（持仓、触发分析、配置与写操作不暴露），Bearer 鉴权、未设置默认关闭，详见 `docs/mcp-server.md`。
+
 ## [3.33.0] - 2026-12-01
 
 - [新功能] Web/API runtime scheduler 硬超时后扫描已落库分析历史，**默认发送**部分完成通知（`DSA_TIMEOUT_PARTIAL_NOTIFY` 未设置或为 true；此前超时不推送已落库个股），并在 `last_error` 中记录 `completed/pending` 摘要；可用 `DSA_TIMEOUT_PARTIAL_NOTIFY=false` 关闭推送（Refs #2328）。
