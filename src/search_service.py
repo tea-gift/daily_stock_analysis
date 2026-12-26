@@ -1822,6 +1822,57 @@ class BraveSearchProvider(BaseSearchProvider):
         )
 
 
+class KeenableSearchProvider(BaseSearchProvider):
+    """Keenable search (https://docs.keenable.ai). Keyed GET /v1/search."""
+
+    API_ENDPOINT = "https://api.keenable.ai/v1/search"
+
+    def __init__(self, api_keys: List[str]):
+        super().__init__(api_keys, "Keenable")
+
+    def _do_search(self, query: str, api_key: str, max_results: int, days: int = 7) -> SearchResponse:
+        try:
+            response = requests.get(
+                self.API_ENDPOINT,
+                headers={"X-API-Key": api_key, "Accept": "application/json"},
+                params={"query": query},
+                timeout=15,
+            )
+            if response.status_code != 200:
+                error_msg = response.text[:200]
+                logger.warning(f"[Keenable] 搜索失败: {error_msg}")
+                return SearchResponse(query=query, results=[], provider=self.name, success=False, error_message=error_msg)
+            data = response.json()
+            results = []
+            for item in data.get("results", [])[:max_results]:
+                published = item.get("acquired_at") or item.get("published_date")
+                if published:
+                    try:
+                        published = datetime.fromisoformat(str(published).replace("Z", "+00:00")).strftime("%Y-%m-%d")
+                    except ValueError:
+                        published = str(published)[:10]
+                results.append(SearchResult(
+                    title=item.get("title", ""),
+                    snippet=" ".join((item.get("snippet") or "").split())[:500],
+                    url=item.get("url", ""),
+                    source=self._extract_domain(item.get("url", "")),
+                    published_date=published,
+                ))
+            logger.info(f"[Keenable] 成功解析 {len(results)} 条结果")
+            return SearchResponse(query=query, results=results, provider=self.name, success=True)
+        except Exception as e:
+            logger.error(f"[Keenable] {e}")
+            return SearchResponse(query=query, results=[], provider=self.name, success=False, error_message=str(e))
+
+    @staticmethod
+    def _extract_domain(url: str) -> str:
+        try:
+            from urllib.parse import urlparse
+            return urlparse(url).netloc.replace("www.", "") or "未知来源"
+        except Exception:
+            return "未知来源"
+
+
 class SearXNGSearchProvider(BaseSearchProvider):
     """
     SearXNG search engine (self-hosted, no quota).
@@ -2396,6 +2447,7 @@ class SearchService:
         tavily_keys: Optional[List[str]] = None,
         anspire_keys: Optional[List[str]] = None,
         brave_keys: Optional[List[str]] = None,
+        keenable_keys: Optional[List[str]] = None,
         serpapi_keys: Optional[List[str]] = None,
         minimax_keys: Optional[List[str]] = None,
         searxng_base_urls: Optional[List[str]] = None,
@@ -2424,6 +2476,7 @@ class SearchService:
             "tavily_keys": list(tavily_keys or []),
             "anspire_keys": list(anspire_keys or []),
             "brave_keys": list(brave_keys or []),
+            "keenable_keys": list(keenable_keys or []),
             "serpapi_keys": list(serpapi_keys or []),
             "minimax_keys": list(minimax_keys or []),
             "searxng_base_urls": list(searxng_base_urls or []),
@@ -2455,6 +2508,11 @@ class SearchService:
         if bocha_keys:
             self._providers.append(BochaSearchProvider(bocha_keys))
             logger.info(f"已配置 Bocha 搜索，共 {len(bocha_keys)} 个 API Key")
+
+        # 1.5 Keenable（10万次/月，排 Tavily 前）
+        if keenable_keys:
+            self._providers.append(KeenableSearchProvider(keenable_keys))
+            logger.info(f"已配置 Keenable 搜索，共 {len(keenable_keys)} 个 API Key")
 
         # 2. Tavily（免费额度更多，每月 1000 次）
         if tavily_keys:
@@ -4905,6 +4963,7 @@ def get_search_service() -> SearchService:
                     tavily_keys=config.tavily_api_keys,
                     anspire_keys=config.anspire_api_keys,
                     brave_keys=config.brave_api_keys,
+                    keenable_keys=getattr(config, 'keenable_api_keys', None),
                     serpapi_keys=config.serpapi_keys,
                     minimax_keys=config.minimax_api_keys,
                     searxng_base_urls=config.searxng_base_urls,

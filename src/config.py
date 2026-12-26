@@ -981,6 +981,7 @@ class Config:
     minimax_api_keys: List[str] = field(default_factory=list)  # MiniMax API Keys
     tavily_api_keys: List[str] = field(default_factory=list)  # Tavily API Keys
     brave_api_keys: List[str] = field(default_factory=list)  # Brave Search API Keys
+    keenable_api_keys: List[str] = field(default_factory=list)  # Keenable Search API Keys
     serpapi_keys: List[str] = field(default_factory=list)  # SerpAPI Keys
     searxng_base_urls: List[str] = field(default_factory=list)  # SearXNG instance URLs (self-hosted, no quota)
     searxng_public_instances_enabled: bool = False  # Opt in to public discovery when base URLs are absent
@@ -1703,6 +1704,9 @@ class Config:
         brave_keys_str = os.getenv('BRAVE_API_KEYS', '')
         brave_api_keys = [k.strip() for k in brave_keys_str.split(',') if k.strip()]
 
+        keenable_keys_str = os.getenv('KEENABLE_API_KEYS', '')
+        keenable_api_keys = [k.strip() for k in keenable_keys_str.split(',') if k.strip()]
+
         _raw_urls = [u.strip() for u in os.getenv('SEARXNG_BASE_URLS', '').split(',') if u.strip()]
         searxng_base_urls = []
         invalid_searxng_urls = []
@@ -1880,6 +1884,7 @@ class Config:
             minimax_api_keys=minimax_api_keys,
             tavily_api_keys=tavily_api_keys,
             brave_api_keys=brave_api_keys,
+            keenable_api_keys=keenable_api_keys,
             serpapi_keys=serpapi_keys,
             searxng_base_urls=searxng_base_urls,
             searxng_public_instances_enabled=searxng_public_instances_enabled,
@@ -2998,6 +3003,7 @@ class Config:
             or self.minimax_api_keys
             or self.tavily_api_keys
             or self.brave_api_keys
+            or getattr(self, 'keenable_api_keys', None)
             or self.serpapi_keys
             or self.has_searxng_enabled()
         )
